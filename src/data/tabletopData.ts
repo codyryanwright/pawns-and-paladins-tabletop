@@ -10,6 +10,7 @@ export interface TabletopDuelCard {
   effect: string;
   flavor: string;
   balanceNote: string;
+  pieceSynergy: string;
 }
 
 export interface TabletopSku {
@@ -30,6 +31,15 @@ export interface PiecePowerSpec {
   symbol: string;
   basePower: number;
   specialRule: string;
+}
+
+export interface ViabilityPillar {
+  id: string;
+  area: 'Gameplay' | 'Market';
+  title: string;
+  problem: string;
+  solution: string;
+  impact: string;
 }
 
 export const PIECE_POWER_SPECS: PiecePowerSpec[] = [
@@ -67,7 +77,76 @@ export const PIECE_POWER_SPECS: PiecePowerSpec[] = [
     piece: 'King',
     symbol: '♚',
     basePower: 5,
-    specialRule: 'Royal Bastion: +2 Defense if at least 1 friendly piece is adjacent.'
+    specialRule: 'Royal Bastion: +2 Defense per adjacent friendly piece (max +4).'
+  }
+];
+
+export const VIABILITY_PILLARS: ViabilityPillar[] = [
+  {
+    id: 'stalemate-grind',
+    area: 'Gameplay',
+    title: 'Preventing "Repel Grind" (30–45 Min Pacing)',
+    problem:
+      'If failed captures simply bounce the attacker back with no consequence, games can stall into endless 2-hour attritional loops.',
+    solution:
+      'Every time a Defender survives a duel, it receives a Fatigued (-2) marker until the end of its owner’s next turn. A second coordinated attack (classic chess double-attack or fork) hits into a weakened target.',
+    impact:
+      'Makes chess tactics (forks, batteries, discovered attacks) twice as lethal and keeps average match time around 35 minutes.'
+  },
+  {
+    id: 'queen-snipe',
+    area: 'Gameplay',
+    title: 'Protecting High-Value Pieces From Lucky Pawn Snipes',
+    problem:
+      'If a Natural 20 is an unconditional auto-win, players will recklessly throw Pawns at Queens hoping for a 5% lottery ticket.',
+    solution:
+      'Natural 20 grants a +5 Critical Bonus instead of an automatic win, and Natural 1 suffers a -4 Fumble Penalty. A supported Queen (+6 Base, +4 Support) still beats a lone Pawn (+1 Base) unless the Pawn brings real support and a strong card.',
+    impact:
+      'Preserves chess piece value and positional protection while keeping D20 rolls dramatic.'
+  },
+  {
+    id: 'check-regicide',
+    area: 'Gameplay',
+    title: 'Clean Check & Regicide Edge Cases',
+    problem:
+      'Traditional chess forbids moving into check because capture is 100% certain. Probabilistic duels break that assumption.',
+    solution:
+      'Dual Victory Condition: Win by Regicide (winning a Capture Duel against the enemy King) OR classic Checkmate (if a player has zero legal moves to escape a threat). Kings can fight back in duels using Royal Bastion (+2 per adjacent ally).',
+    impact:
+      'Zero ambiguous rules disputes—endgames stay tense and decisive.'
+  },
+  {
+    id: 'hand-tempo',
+    area: 'Gameplay',
+    title: 'Hand Management & Card Economy',
+    problem:
+      'If players draw back to 3 cards immediately after every duel, defending multiple attacks in one round has no cost.',
+    solution:
+      'Players only refill their hand to 3 cards at the end of their own turn. Forcing an opponent to defend two or three threats in a row drains their hand for your final strike.',
+    impact:
+      'Turns card play into a real resource-management duel rather than blind top-decking.'
+  },
+  {
+    id: 'impulse-sku',
+    area: 'Market',
+    title: 'Zero-Barrier $19.99 Impulse Entry SKU',
+    problem:
+      'Convincing casual buyers to spend $60+ on a brand-new chess variant box is a tough retail sell.',
+    solution:
+      'Lead with the $19.99 Duel Kit (2 decks + 2 D20s + reference cards) in a 6-pack counter display that sits right next to standard chess sets. Anyone who already owns a chessboard can play immediately.',
+    impact:
+      'Dramatically lowers customer acquisition friction at FLGS, bookstores, and mass retail.'
+  },
+  {
+    id: 'dual-use-hardware',
+    area: 'Market',
+    title: 'Dual-Use Hardware Doubles the Addressable Market',
+    problem:
+      'Proprietary boards and weird abstract pieces only sell to players of that specific game.',
+    solution:
+      'Neoprene Biome Playmats feature crisp tournament coordinates (a–h, 1–8), and D&D-style miniatures sit on heavy Staunton-proportioned chess bases. Both work 100% for regular chess.',
+    impact:
+      'Chess clubs, RPG fans, and board gamers all have a reason to buy the hardware.'
   }
 ];
 
@@ -87,7 +166,7 @@ export const TABLETOP_SKUS: TabletopSku[] = [
       '2× 30-Card Faction Duel Decks (Order of the Crown & Dread Legion)',
       '2× Custom Translucent Gold & Obsidian D20 Dice',
       '12× Piece Power Reference Cards (6 per player)',
-      '1-Page Folded Quick-Start Rulebook'
+      '6× Fatigued (-2) Acrylic/Cardboard Markers + 1-Page Rulebook'
     ]
   },
   {
@@ -158,7 +237,7 @@ export const TABLETOP_SKUS: TabletopSku[] = [
     contents: [
       '1× Double-Sided Biome Playmat',
       '32× Custom Order of the Crown & Dread Legion Miniatures',
-      '2× 40-Card Starter Duel Decks + 2× Branded D20s',
+      '2× 40-Card Starter Duel Decks + 2× Branded D20s + Fatigue Tokens',
       'Full Illustrated Rulebook & Biome Lore Guide'
     ]
   }
@@ -174,7 +253,8 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     timing: 'Before Roll',
     effect: '+3 to your Duel Roll. If attacking a Pawn or Bishop, gain an extra +1.',
     flavor: 'Steel heated in the gorge-vents bites twice as deep.',
-    balanceNote: 'Bread-and-butter offensive burst; lets a Pawn challenge a Knight on ~45% odds.'
+    balanceNote: 'Bread-and-butter offensive burst; lets a Pawn challenge a Knight on ~45% odds.',
+    pieceSynergy: 'Best on Pawns & Knights'
   },
   {
     id: 'dg-02',
@@ -185,7 +265,8 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     timing: 'Defender Only',
     effect: '+3 to your Defense Roll. Attacker cannot gain flanking bonuses this duel.',
     flavor: 'Volcanic glass turns the sharpest lance aside.',
-    balanceNote: 'Direct answer to Knight Flank Charge (+2) and Vanguard Ambush.'
+    balanceNote: 'Direct answer to Knight Flank Charge (+2) and Vanguard Ambush.',
+    pieceSynergy: 'Anti-Knight Defense'
   },
   {
     id: 'dg-03',
@@ -196,7 +277,8 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     timing: 'Before Roll',
     effect: '+4 to your Duel Roll. If you lose the duel, discard 1 extra card from your hand.',
     flavor: 'Channel the gorge’s fury—and pray you survive the recoil.',
-    balanceNote: 'High-commitment +4 swing balanced by card-advantage risk.'
+    balanceNote: 'High-commitment +4 swing balanced by card-advantage risk.',
+    pieceSynergy: 'All-In Attackers'
   },
   {
     id: 'dg-04',
@@ -207,7 +289,8 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     timing: 'Before Roll',
     effect: '+2 to your Duel Roll. If your piece moved 3+ squares to start this duel, draw 1 card.',
     flavor: 'From the ridge mist, blades fall before the horn sounds.',
-    balanceNote: 'Rewards Bishop/Rook/Queen long-range tempo with hand cycling.'
+    balanceNote: 'Rewards Bishop/Rook/Queen long-range tempo with hand cycling.',
+    pieceSynergy: 'Bishop / Rook / Queen'
   },
   {
     id: 'dg-05',
@@ -218,7 +301,8 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     timing: 'Defender Only',
     effect: '+2 to Defense. If you win the duel by 4 or more, the attacking piece is captured instead of repelled.',
     flavor: 'One misstep on the slag bridge is fatal.',
-    balanceNote: 'Creates real tension—makes reckless Queen dives punishable.'
+    balanceNote: 'Creates real tension—makes reckless Queen dives punishable.',
+    pieceSynergy: 'High-Power Defenders'
   },
   {
     id: 'dg-06',
@@ -229,7 +313,8 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     timing: 'Defender Only',
     effect: '+4 to Defense. Your piece cannot be defeated by a non-critical roll if it is on a dark square.',
     flavor: 'Carved from ribs older than the crown.',
-    balanceNote: 'Conditional fortress card tied to chessboard square color.'
+    balanceNote: 'Conditional fortress card tied to chessboard square color.',
+    pieceSynergy: 'Dark-Square Bishops'
   },
   {
     id: 'dg-07',
@@ -240,7 +325,8 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     timing: 'After Flip',
     effect: '+1 to your Duel Roll. Cancel the text effect (not the numeric modifier) of the opponent’s Duel Card.',
     flavor: 'In choking soot, clever tricks vanish.',
-    balanceNote: 'Low +1 stat keeps it fair while acting as a tactical tech card.'
+    balanceNote: 'Low +1 stat keeps it fair while acting as a tactical tech card.',
+    pieceSynergy: 'Universal Tech'
   },
   {
     id: 'dg-08',
@@ -251,7 +337,8 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     timing: 'Before Roll',
     effect: '+2 to Attack. Ignore the defender’s Chess Support bonus this duel.',
     flavor: 'Driven straight through the shield-wall’s seam.',
-    balanceNote: 'Essential counterplay against +4 defended fortress positions.'
+    balanceNote: 'Essential counterplay against +4 defended fortress positions.',
+    pieceSynergy: 'Siege Breakers'
   },
   {
     id: 'dg-09',
@@ -262,7 +349,8 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     timing: 'Any Duel',
     effect: 'Both players roll 2D20 and take the LOWER result. If you are a Pawn, ignore this penalty.',
     flavor: 'Heavy plate sinks where light boots dart.',
-    balanceNote: '0-mod equalizer that lets underdog Pawns upset heavy pieces.'
+    balanceNote: '0-mod equalizer that lets underdog Pawns upset heavy pieces.',
+    pieceSynergy: 'Pawn Equalizer'
   },
   {
     id: 'dg-10',
@@ -273,7 +361,8 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     timing: 'Any Duel',
     effect: '+2 to your Duel Roll. If you are defending your King or adjacent to your King, +4 instead.',
     flavor: 'Hold the line until the banner falls.',
-    balanceNote: 'Reinforces Royal Bastion identity in endgame checks.'
+    balanceNote: 'Reinforces Royal Bastion identity in endgame checks.',
+    pieceSynergy: 'King & Royal Guard'
   },
   {
     id: 'dg-11',
@@ -284,7 +373,8 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     timing: 'On Nat 15+',
     effect: '+3 to Attack. On a natural roll of 15+, draw 1 card after the duel.',
     flavor: 'Fear feeds the legion’s momentum.',
-    balanceNote: '30% trigger chance on D20 rewards aggressive captures.'
+    balanceNote: '30% trigger chance on D20 rewards aggressive captures.',
+    pieceSynergy: 'Tempo Attackers'
   },
   {
     id: 'dg-12',
@@ -295,7 +385,8 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     timing: 'Any Duel',
     effect: '+1 to your Duel Roll. After the duel, if you lost, you may retreat 1 additional square back along your path.',
     flavor: 'Hot wind lifts the wounded from the brink.',
-    balanceNote: 'Positional safety valve for overextended pieces.'
+    balanceNote: 'Positional safety valve for overextended pieces.',
+    pieceSynergy: 'Rooks & Queens'
   },
   {
     id: 'dg-13',
@@ -306,7 +397,8 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     timing: 'After Flip',
     effect: '+1 to your Duel Roll. Ties in this duel result in BOTH pieces being removed from the board.',
     flavor: 'The bridge gives way beneath locked blades.',
-    balanceNote: 'Spicy trade tool—lets a lower-value piece force a mutual trade on a tie.'
+    balanceNote: 'Spicy trade tool—lets a lower-value piece force a mutual trade on a tie.',
+    pieceSynergy: 'Trade Sacrifices'
   },
   {
     id: 'dg-14',
@@ -317,7 +409,8 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     timing: 'Before Roll',
     effect: '+2 to your Duel Roll, plus +1 for each Pawn you have on the 4th–6th rank (max +4).',
     flavor: 'A wall of spears turns the tide.',
-    balanceNote: 'Rewards classical chess center control and pawn structure.'
+    balanceNote: 'Rewards classical chess center control and pawn structure.',
+    pieceSynergy: 'Center Pawn Chains'
   },
   {
     id: 'dg-15',
@@ -328,7 +421,8 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     timing: 'Defender Only',
     effect: '+1 to Defense. If the attacker rolls a natural 1–3, immediately capture the attacker.',
     flavor: 'Blind swings end in the chasm.',
-    balanceNote: '15% punishment window on clumsy attacks; low base mod keeps EV balanced.'
+    balanceNote: '15% punishment window on clumsy attacks; low base mod keeps EV balanced.',
+    pieceSynergy: 'Trap Defenders'
   },
   {
     id: 'dg-16',
@@ -339,7 +433,8 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     timing: 'Before Roll',
     effect: '+2 to your Duel Roll. If your piece has lower Base Power than the enemy, gain +3 instead.',
     flavor: 'Small blades find the gaps in giant scales.',
-    balanceNote: 'Underdog scaling (+3 vs stronger pieces, +2 otherwise).'
+    balanceNote: 'Underdog scaling (+3 vs stronger pieces, +2 otherwise).',
+    pieceSynergy: 'Underdog Clashes'
   },
   {
     id: 'dg-17',
@@ -348,9 +443,10 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     category: 'Guard',
     modifier: 2,
     timing: 'Defender Only',
-    effect: '+2 to Defense. Critical hits (Nat 20) against this piece only count as +4 instead of an auto-win.',
+    effect: '+2 to Defense. Critical hits (Nat 20) against this piece only add +2 instead of +5.',
     flavor: 'Hardened crust dulls even a fatal blow.',
-    balanceNote: 'Protects key Queens/Rooks from 5% Nat-20 snipes.'
+    balanceNote: 'Protects key Queens/Rooks from 5% Nat-20 spikes.',
+    pieceSynergy: 'Queen / Rook Protection'
   },
   {
     id: 'dg-18',
@@ -361,7 +457,8 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     timing: 'Any Duel',
     effect: '+2 to your Duel Roll. Neither player may draw a card at the end of this turn.',
     flavor: 'The gorge burns every supply train behind you.',
-    balanceNote: 'Resource-denial tactic late in the match.'
+    balanceNote: 'Resource-denial tactic late in the match.',
+    pieceSynergy: 'Endgame Attrition'
   },
   {
     id: 'dg-19',
@@ -372,7 +469,8 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     timing: 'Any Duel',
     effect: '+3 to your Duel Roll. You may reroll your D20 once; you must keep the second result.',
     flavor: 'A royal command brooks no hesitation.',
-    balanceNote: 'Premier chase card of the 20-card pack; high consistency.'
+    balanceNote: 'Premier chase card of the 20-card pack; high consistency.',
+    pieceSynergy: 'Clutch Duels'
   },
   {
     id: 'dg-20',
@@ -383,7 +481,8 @@ export const DRAGONS_GORGE_20_CARDS: TabletopDuelCard[] = [
     timing: 'Before Roll',
     effect: '+5 to your Duel Roll. Single-use per match (remove from game after resolution).',
     flavor: 'The ancient skeleton wakes for a single breath.',
-    balanceNote: 'Signature +5 finisher; exiled after use so it cannot loop.'
+    balanceNote: 'Signature +5 finisher; exiled after use so it cannot loop.',
+    pieceSynergy: 'Regicide Finisher'
   }
 ];
 
